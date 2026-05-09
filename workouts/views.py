@@ -441,10 +441,15 @@ def get_quick_loads(last_load, step):
         return []
     lower = max(Decimal('0'), last_load - step)
     return [
-        {'label': 'Bajar carga', 'value': lower},
-        {'label': 'Repetir ultima', 'value': last_load},
-        {'label': 'Subir carga', 'value': last_load + step},
+        {'label': 'Bajar carga', 'value': format_decimal_input(lower)},
+        {'label': 'Repetir ultima', 'value': format_decimal_input(last_load)},
+        {'label': 'Subir carga', 'value': format_decimal_input(last_load + step)},
     ]
+
+
+def format_decimal_input(value):
+    normalized = value.quantize(Decimal('0.01')).normalize()
+    return format(normalized, 'f')
 
 
 def get_progress_message(first_checkin, latest_checkin, week_session_count):

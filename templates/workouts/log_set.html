@@ -58,16 +58,16 @@
     </div>
 
     <div class="quick-row" aria-label="Repeticiones rapidas">
-        <button type="button" data-fill-reps="8">8</button>
-        <button type="button" data-fill-reps="10">10</button>
-        <button type="button" data-fill-reps="12">12</button>
-        <button type="button" data-fill-reps="15">15</button>
+        <button type="button" data-fill-field="id_reps" data-fill-value="8">8</button>
+        <button type="button" data-fill-field="id_reps" data-fill-value="10">10</button>
+        <button type="button" data-fill-field="id_reps" data-fill-value="12">12</button>
+        <button type="button" data-fill-field="id_reps" data-fill-value="15">15</button>
     </div>
 
     {% if quick_loads %}
         <div class="quick-row load-row" aria-label="Carga rapida">
             {% for item in quick_loads %}
-                <button type="button" data-fill-load="{{ item.value }}">{{ item.label }}</button>
+                <button type="button" data-fill-field="id_load" data-fill-value="{{ item.value }}">{{ item.label }}</button>
             {% endfor %}
         </div>
     {% endif %}
@@ -92,16 +92,17 @@
 </section>
 
 <script>
-document.addEventListener('click', function (event) {
-    var repsButton = event.target.closest('[data-fill-reps]');
-    if (repsButton) {
-        document.getElementById('id_reps').value = repsButton.dataset.fillReps;
-    }
-
-    var loadButton = event.target.closest('[data-fill-load]');
-    if (loadButton) {
-        document.getElementById('id_load').value = loadButton.dataset.fillLoad;
-    }
+document.querySelectorAll('[data-fill-field]').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+        event.preventDefault();
+        var input = document.getElementById(button.dataset.fillField);
+        if (!input) {
+            return;
+        }
+        input.value = button.dataset.fillValue;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+    });
 });
 </script>
 {% endblock %}

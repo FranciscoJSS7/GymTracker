@@ -18,11 +18,15 @@
                 <a class="list-card-main" href="{% url 'routine_edit' routine.pk %}">
                     <h3>{{ routine.name }}</h3>
                     <p>{{ routine.machine_count }} maquinas</p>
+                    <small>Editar maquinas</small>
                 </a>
-                <form method="post" action="{% url 'start_workout' routine.pk %}">
-                    {% csrf_token %}
-                    <button class="primary-button" type="submit">Iniciar</button>
-                </form>
+                <div class="list-actions">
+                    <a class="secondary-button compact" href="{% url 'routine_update' routine.pk %}">Datos</a>
+                    <form method="post" action="{% url 'start_workout' routine.pk %}">
+                        {% csrf_token %}
+                        <button class="primary-button compact" type="submit">Iniciar</button>
+                    </form>
+                </div>
             </article>
         {% endfor %}
     </div>

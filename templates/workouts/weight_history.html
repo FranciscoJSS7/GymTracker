@@ -19,6 +19,7 @@
                     <div>
                         <span>{{ row.checkin.body_weight_kg }} kg</span>
                         <p>{{ row.checkin.date|date:"d/m/Y" }}</p>
+                        <a class="text-link compact-link" href="{% url 'checkin_edit' row.checkin.date|date:'Y-m-d' %}">Editar</a>
                     </div>
                     <small>
                         {% if row.difference is None %}

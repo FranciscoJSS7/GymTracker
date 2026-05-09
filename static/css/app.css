@@ -191,6 +191,11 @@ img {
     padding-inline: 14px;
 }
 
+.secondary-button.compact {
+    min-height: 44px;
+    padding-inline: 12px;
+}
+
 .primary-button.full,
 .secondary-button.full {
     width: 100%;
@@ -201,6 +206,11 @@ img {
     margin-top: 8px;
     color: var(--accent-strong);
     font-weight: 800;
+}
+
+.compact-link {
+    margin-top: 2px;
+    font-size: 0.88rem;
 }
 
 .button-row {
@@ -275,6 +285,14 @@ img {
     color: var(--muted);
 }
 
+.card-action {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--accent-strong);
+    font-size: 0.82rem;
+    font-weight: 850;
+}
+
 .card-list {
     display: grid;
     gap: 12px;
@@ -290,6 +308,15 @@ img {
 
 .list-card-main {
     min-width: 0;
+}
+
+.list-actions {
+    display: grid;
+    gap: 8px;
+}
+
+.list-actions form {
+    margin: 0;
 }
 
 .list-card h3,

@@ -245,6 +245,29 @@ def machine_create(request):
 
 
 @login_required
+def machine_update(request, pk):
+    machine = get_object_or_404(Machine, pk=pk, user=request.user)
+    if request.method == 'POST':
+        form = MachineForm(request.POST, request.FILES, instance=machine)
+        if form.is_valid():
+            form.save()
+            return redirect('machine_detail', pk=machine.pk)
+    else:
+        form = MachineForm(instance=machine)
+
+    return render(
+        request,
+        'workouts/machines/form.html',
+        {
+            'form': form,
+            'machine': machine,
+            'is_edit': True,
+            'active_nav': 'machines',
+        },
+    )
+
+
+@login_required
 def machine_detail(request, pk):
     machine = get_object_or_404(Machine, pk=pk, user=request.user)
     recent_sets = machine.workout_sets.select_related('session')[:10]
@@ -290,6 +313,29 @@ def routine_create(request):
         request,
         'workouts/routines/form.html',
         {'form': form, 'active_nav': 'routines'},
+    )
+
+
+@login_required
+def routine_update(request, routine_id):
+    routine = get_object_or_404(Routine, pk=routine_id, user=request.user)
+    if request.method == 'POST':
+        form = RoutineForm(request.POST, instance=routine)
+        if form.is_valid():
+            form.save()
+            return redirect('routine_list')
+    else:
+        form = RoutineForm(instance=routine)
+
+    return render(
+        request,
+        'workouts/routines/form.html',
+        {
+            'form': form,
+            'routine': routine,
+            'is_edit': True,
+            'active_nav': 'routines',
+        },
     )
 
 
@@ -403,6 +449,33 @@ def checkin(request):
             'today': today_date,
             'checkin': checkin_obj,
             'trained_today': trained_today,
+            'active_nav': 'checkin',
+        },
+    )
+
+
+@login_required
+def checkin_edit(request, date):
+    checkin_obj = get_object_or_404(BodyCheckIn, user=request.user, date=date)
+    if request.method == 'POST':
+        form = BodyCheckInForm(request.POST, instance=checkin_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Check-in actualizado.')
+            return redirect('weight_history')
+    else:
+        form = BodyCheckInForm(instance=checkin_obj)
+
+    trained_that_day = WorkoutSession.objects.filter(user=request.user, date=date).exists()
+    return render(
+        request,
+        'workouts/checkin.html',
+        {
+            'form': form,
+            'today': date,
+            'checkin': checkin_obj,
+            'trained_today': trained_that_day,
+            'is_edit': True,
             'active_nav': 'checkin',
         },
     )

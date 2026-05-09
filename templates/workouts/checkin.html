@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Check-in - GymTracker{% endblock %}
+{% block title %}{% if is_edit %}Editar check-in{% else %}Check-in{% endif %} - GymTracker{% endblock %}
 
 {% block content %}
 <section class="page-header">
     <div>
         <p class="eyebrow">{{ today|date:"l d/m" }}</p>
-        <h1>Check-in diario</h1>
+        <h1>{% if is_edit %}Editar check-in{% else %}Check-in diario{% endif %}</h1>
     </div>
 </section>
 

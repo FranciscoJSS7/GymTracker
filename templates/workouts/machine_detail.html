@@ -14,6 +14,7 @@
     <div>
         <p class="eyebrow">{{ machine.get_load_type_display }}</p>
         <h1>{{ machine.name }}</h1>
+        <a class="text-link" href="{% url 'machine_update' machine.pk %}">Editar maquina</a>
     </div>
 </section>
 
@@ -23,7 +24,7 @@
         <ul class="set-list">
             {% for set in recent_sets %}
                 <li>
-                    <span>{{ set.load }} x {{ set.reps }}</span>
+                    <span>{{ set.formatted_result }}</span>
                     <time datetime="{{ set.created_at|date:'c' }}">{{ set.session.date }}</time>
                 </li>
             {% endfor %}

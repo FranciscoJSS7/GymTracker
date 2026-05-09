@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Nueva maquina - GymTracker{% endblock %}
+{% block title %}{% if is_edit %}Editar maquina{% else %}Nueva maquina{% endif %} - GymTracker{% endblock %}
 
 {% block content %}
 <section class="page-header">
     <div>
         <p class="eyebrow">Maquinas</p>
-        <h1>Nueva maquina</h1>
+        <h1>{% if is_edit %}Editar maquina{% else %}Nueva maquina{% endif %}</h1>
     </div>
 </section>
 
@@ -34,7 +34,7 @@
 
     <div class="button-row">
         <button class="primary-button" type="submit">Guardar</button>
-        <a class="secondary-button" href="{% url 'machine_list' %}">Cancelar</a>
+        <a class="secondary-button" href="{% if is_edit %}{% url 'machine_detail' machine.pk %}{% else %}{% url 'machine_list' %}{% endif %}">Cancelar</a>
     </div>
 </form>
 {% endblock %}

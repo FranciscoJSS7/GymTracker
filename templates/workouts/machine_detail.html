@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ machine.name }} - GymTracker{% endblock %}
+
+{% block content %}
+<section class="detail-hero">
+    <div class="detail-photo">
+        {% if machine.photo %}
+            <img src="{{ machine.photo.url }}" alt="{{ machine.name }}">
+        {% else %}
+            <span>Sin foto</span>
+        {% endif %}
+    </div>
+    <div>
+        <p class="eyebrow">{{ machine.get_load_type_display }}</p>
+        <h1>{{ machine.name }}</h1>
+    </div>
+</section>
+
+<section class="simple-panel">
+    <h2>Ultimas series</h2>
+    {% if recent_sets %}
+        <ul class="set-list">
+            {% for set in recent_sets %}
+                <li>
+                    <span>{{ set.load }} x {{ set.reps }}</span>
+                    <time datetime="{{ set.created_at|date:'c' }}">{{ set.session.date }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Aun no hay series registradas para esta maquina.</p>
+    {% endif %}
+</section>
+{% endblock %}

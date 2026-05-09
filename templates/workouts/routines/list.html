@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Rutinas - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Planificacion</p>
+        <h1>Rutinas</h1>
+    </div>
+    <a class="primary-button compact" href="{% url 'routine_create' %}">Nueva</a>
+</section>
+
+{% if routines %}
+    <div class="card-list">
+        {% for routine in routines %}
+            <article class="list-card">
+                <a class="list-card-main" href="{% url 'routine_edit' routine.pk %}">
+                    <h3>{{ routine.name }}</h3>
+                    <p>{{ routine.machine_count }} maquinas</p>
+                </a>
+                <form method="post" action="{% url 'start_workout' routine.pk %}">
+                    {% csrf_token %}
+                    <button class="primary-button" type="submit">Iniciar</button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="empty-state">
+        <h2>No hay rutinas</h2>
+        <p>Crea una rutina y despues agrega maquinas.</p>
+        <a class="primary-button" href="{% url 'routine_create' %}">Crear rutina</a>
+    </section>
+{% endif %}
+{% endblock %}

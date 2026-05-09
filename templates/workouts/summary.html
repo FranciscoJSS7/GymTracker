@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Resumen - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ month_start|date:"d/m" }} - {{ today|date:"d/m" }}</p>
+        <h1>Resumen mensual</h1>
+    </div>
+</section>
+
+<section class="stats-grid summary-stats">
+    <div>
+        <span>{{ session_count }}</span>
+        <p>entrenamientos</p>
+    </div>
+    <div>
+        <span>{{ total_sets }}</span>
+        <p>series</p>
+    </div>
+    <div>
+        <span>{{ total_reps }}</span>
+        <p>reps</p>
+    </div>
+</section>
+
+<section class="simple-panel">
+    <h2>Maquinas mas usadas</h2>
+    {% if top_machines %}
+        <ul class="set-list">
+            {% for machine in top_machines %}
+                <li>
+                    <span>{{ machine.machine__name }}</span>
+                    <small>{{ machine.total_sets }} series · {{ machine.total_reps }} reps</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Aun no hay series registradas este mes.</p>
+    {% endif %}
+</section>
+{% endblock %}

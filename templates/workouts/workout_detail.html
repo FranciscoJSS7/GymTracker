@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ session.routine.name }} - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ session.date|date:"d/m/Y" }}</p>
+        <h1>{{ session.routine.name|default:"Entrenamiento" }}</h1>
+    </div>
+</section>
+
+{% if routine_exercises %}
+    <section class="machine-grid workout-grid" aria-label="Maquinas de la rutina">
+        {% for item in routine_exercises %}
+            <a class="machine-card" href="{% url 'log_set' session.pk item.machine.pk %}">
+                <div class="machine-photo">
+                    {% if item.machine.photo %}
+                        <img src="{{ item.machine.photo.url }}" alt="{{ item.machine.name }}">
+                    {% else %}
+                        <span>Sin foto</span>
+                    {% endif %}
+                </div>
+                <div class="machine-card-body">
+                    <p class="eyebrow">#{{ item.order }}</p>
+                    <h2>{{ item.machine.name }}</h2>
+                    <p>{{ item.machine.get_load_type_display }}</p>
+                </div>
+            </a>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>Esta rutina no tiene maquinas</h2>
+        <p>Agrega maquinas a la rutina antes de entrenar.</p>
+        <a class="primary-button" href="{% url 'routine_edit' session.routine.pk %}">Editar rutina</a>
+    </section>
+{% endif %}
+{% endblock %}

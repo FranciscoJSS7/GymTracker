@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Hoy - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ today|date:"l d/m" }}</p>
+        <h1>Entrenamiento de hoy</h1>
+    </div>
+</section>
+
+{% if active_session %}
+    <section class="action-card">
+        <p class="eyebrow">Activo</p>
+        <h2>{{ active_session.routine.name|default:"Sin rutina" }}</h2>
+        <p>{{ active_session.date|date:"d/m/Y" }}</p>
+        <a class="primary-button full" href="{% url 'workout_detail' active_session.pk %}">Continuar</a>
+    </section>
+{% endif %}
+
+<section class="section-heading">
+    <h2>{% if active_session %}Iniciar otra rutina{% else %}Elige una rutina{% endif %}</h2>
+</section>
+
+{% if routines %}
+    <div class="card-list">
+        {% for routine in routines %}
+            <article class="list-card">
+                <div>
+                    <h3>{{ routine.name }}</h3>
+                    {% if routine.description %}
+                        <p>{{ routine.description }}</p>
+                    {% else %}
+                        <p>Lista para entrenar</p>
+                    {% endif %}
+                </div>
+                <form method="post" action="{% url 'start_workout' routine.pk %}">
+                    {% csrf_token %}
+                    <button class="primary-button" type="submit">Iniciar</button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="empty-state">
+        <h2>No hay rutinas</h2>
+        <p>Crea una rutina y agrega maquinas para empezar.</p>
+        <a class="primary-button" href="{% url 'routine_create' %}">Crear rutina</a>
+    </section>
+{% endif %}
+{% endblock %}

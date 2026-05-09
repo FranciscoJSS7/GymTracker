@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Maquinas - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Catalogo</p>
+        <h1>Maquinas</h1>
+    </div>
+    <a class="primary-button compact" href="{% url 'machine_create' %}">Agregar</a>
+</section>
+
+{% if machines %}
+    <section class="machine-grid" aria-label="Lista de maquinas">
+        {% for machine in machines %}
+            <a class="machine-card" href="{{ machine.get_absolute_url }}">
+                <div class="machine-photo">
+                    {% if machine.photo %}
+                        <img src="{{ machine.photo.url }}" alt="{{ machine.name }}">
+                    {% else %}
+                        <span>Sin foto</span>
+                    {% endif %}
+                </div>
+                <div class="machine-card-body">
+                    <h2>{{ machine.name }}</h2>
+                    <p>{{ machine.get_load_type_display }}</p>
+                </div>
+            </a>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No hay maquinas todavia</h2>
+        <p>Crea la primera para armar tus rutinas.</p>
+        <a class="primary-button" href="{% url 'machine_create' %}">Crear maquina</a>
+    </section>
+{% endif %}
+{% endblock %}

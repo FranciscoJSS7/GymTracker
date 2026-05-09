@@ -1,0 +1,25 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('hoy/', views.today, name='today'),
+    path('rutinas/<int:routine_id>/iniciar/', views.start_workout, name='start_workout'),
+    path('entrenamientos/<int:session_id>/', views.workout_detail, name='workout_detail'),
+    path(
+        'entrenamientos/<int:session_id>/maquinas/<int:machine_id>/',
+        views.log_set,
+        name='log_set',
+    ),
+    path('maquinas/', views.machine_list, name='machine_list'),
+    path('maquinas/nueva/', views.machine_create, name='machine_create'),
+    path('maquinas/<int:pk>/', views.machine_detail, name='machine_detail'),
+    path('rutinas/', views.routine_list, name='routine_list'),
+    path('rutinas/nueva/', views.routine_create, name='routine_create'),
+    path('rutinas/<int:routine_id>/editar/', views.routine_edit, name='routine_edit'),
+    path('resumen/', views.summary, name='summary'),
+    path('machines/', views.machine_list),
+    path('machines/new/', views.machine_create),
+    path('machines/<int:pk>/', views.machine_detail),
+]

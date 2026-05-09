@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva maquina - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Maquinas</p>
+        <h1>Nueva maquina</h1>
+    </div>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <label>
+        Nombre
+        {{ form.name }}
+        {{ form.name.errors }}
+    </label>
+
+    <label>
+        Foto
+        {{ form.photo }}
+        {{ form.photo.errors }}
+    </label>
+
+    <label>
+        Tipo de carga
+        {{ form.load_type }}
+        {{ form.load_type.errors }}
+    </label>
+
+    <div class="button-row">
+        <button class="primary-button" type="submit">Guardar</button>
+        <a class="secondary-button" href="{% url 'machine_list' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

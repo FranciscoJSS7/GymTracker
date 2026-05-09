@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Editar {{ routine.name }} - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Editar rutina</p>
+        <h1>{{ routine.name }}</h1>
+    </div>
+</section>
+
+<form method="post" class="form-stack routine-editor">
+    {% csrf_token %}
+    {% if machine_rows %}
+        <div class="routine-machine-list">
+            {% for row in machine_rows %}
+                <label class="machine-check">
+                    <input type="checkbox" name="machines" value="{{ row.machine.pk }}" {% if row.checked %}checked{% endif %}>
+                    <span class="check-body">
+                        <strong>{{ row.machine.name }}</strong>
+                        <small>{{ row.machine.get_load_type_display }}</small>
+                    </span>
+                    <input class="order-input" type="number" name="order_{{ row.machine.pk }}" value="{{ row.order }}" min="1" inputmode="numeric" placeholder="#">
+                </label>
+            {% endfor %}
+        </div>
+        <button class="primary-button full" type="submit">Guardar rutina</button>
+    {% else %}
+        <section class="empty-state embedded">
+            <h2>No hay maquinas</h2>
+            <p>Crea maquinas antes de editar una rutina.</p>
+            <a class="primary-button" href="{% url 'machine_create' %}">Crear maquina</a>
+        </section>
+    {% endif %}
+</form>
+{% endblock %}

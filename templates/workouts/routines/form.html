@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva rutina - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Rutinas</p>
+        <h1>Nueva rutina</h1>
+    </div>
+</section>
+
+<form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <label>
+        Nombre
+        {{ form.name }}
+        {{ form.name.errors }}
+    </label>
+
+    <label>
+        Descripcion
+        {{ form.description }}
+        {{ form.description.errors }}
+    </label>
+
+    <div class="button-row">
+        <button class="primary-button" type="submit">Guardar</button>
+        <a class="secondary-button" href="{% url 'routine_list' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

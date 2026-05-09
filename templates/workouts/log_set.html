@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ machine.name }} - GymTracker{% endblock %}
+
+{% block content %}
+<section class="detail-hero">
+    <div class="detail-photo">
+        {% if machine.photo %}
+            <img src="{{ machine.photo.url }}" alt="{{ machine.name }}">
+        {% else %}
+            <span>Sin foto</span>
+        {% endif %}
+    </div>
+    <div>
+        <p class="eyebrow">{{ machine.get_load_type_display }}</p>
+        <h1>{{ machine.name }}</h1>
+        <a class="text-link" href="{% url 'workout_detail' session.pk %}">Volver a rutina</a>
+    </div>
+</section>
+
+{% if previous_set %}
+    <section class="mini-panel">
+        <p class="eyebrow">Ultimo registro anterior</p>
+        <strong>{{ previous_set.load }} x {{ previous_set.reps }}</strong>
+        <span>{{ previous_set.session.date|date:"d/m/Y" }}</span>
+    </section>
+{% endif %}
+
+<section class="stats-grid">
+    <div>
+        <span>{{ stats.total_sets|default:0 }}</span>
+        <p>series</p>
+    </div>
+    <div>
+        <span>{{ stats.total_reps|default:0 }}</span>
+        <p>reps</p>
+    </div>
+    <div>
+        <span>{{ stats.max_load|default:"-" }}</span>
+        <p>max</p>
+    </div>
+</section>
+
+<form method="post" class="form-stack quick-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="input-pair">
+        <label>
+            Carga
+            {{ form.load }}
+            {{ form.load.errors }}
+        </label>
+        <label>
+            Reps
+            {{ form.reps }}
+            {{ form.reps.errors }}
+        </label>
+    </div>
+
+    <div class="quick-row" aria-label="Repeticiones rapidas">
+        <button type="button" data-fill-reps="8">8</button>
+        <button type="button" data-fill-reps="10">10</button>
+        <button type="button" data-fill-reps="12">12</button>
+        <button type="button" data-fill-reps="15">15</button>
+    </div>
+
+    {% if quick_loads %}
+        <div class="quick-row load-row" aria-label="Carga rapida">
+            {% for item in quick_loads %}
+                <button type="button" data-fill-load="{{ item.value }}">{{ item.label }}</button>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <button class="primary-button full" type="submit">Guardar serie</button>
+</form>
+
+<section class="simple-panel">
+    <h2>Series de esta maquina</h2>
+    {% if session_sets %}
+        <ul class="set-list">
+            {% for set in session_sets %}
+                <li>
+                    <span>{{ set.load }} x {{ set.reps }}</span>
+                    <time datetime="{{ set.created_at|date:'c' }}">{{ set.created_at|date:"H:i" }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Aun no registras series en esta maquina hoy.</p>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener('click', function (event) {
+    var repsButton = event.target.closest('[data-fill-reps]');
+    if (repsButton) {
+        document.getElementById('id_reps').value = repsButton.dataset.fillReps;
+    }
+
+    var loadButton = event.target.closest('[data-fill-load]');
+    if (loadButton) {
+        document.getElementById('id_load').value = loadButton.dataset.fillLoad;
+    }
+});
+</script>
+{% endblock %}

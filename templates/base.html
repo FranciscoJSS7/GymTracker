@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>{% block title %}GymTracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'today' %}">GymTracker</a>
+        <nav class="topnav" aria-label="Navegacion principal">
+            {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Salir</button>
+                </form>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if request.user.is_authenticated %}
+        <nav class="bottom-nav" aria-label="Navegacion inferior">
+            <a class="{% if active_nav == 'today' %}active{% endif %}" href="{% url 'today' %}">
+                <span>Hoy</span>
+            </a>
+            <a class="{% if active_nav == 'routines' %}active{% endif %}" href="{% url 'routine_list' %}">
+                <span>Rutinas</span>
+            </a>
+            <a class="{% if active_nav == 'machines' %}active{% endif %}" href="{% url 'machine_list' %}">
+                <span>Maquinas</span>
+            </a>
+            <a class="{% if active_nav == 'summary' %}active{% endif %}" href="{% url 'summary' %}">
+                <span>Resumen</span>
+            </a>
+        </nav>
+    {% endif %}
+</body>
+</html>

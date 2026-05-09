@@ -72,23 +72,33 @@
         </div>
     {% endif %}
 
-    <button class="primary-button full" type="submit">Guardar serie</button>
+    <button class="primary-button full" type="submit" name="save_mode" value="new_set">Guardar serie nueva</button>
+    {% if session_sets %}
+        <button class="secondary-button full" type="submit" name="save_mode" value="same_set">Agregar a la serie anterior</button>
+    {% endif %}
 </form>
 
 <section class="simple-panel">
     <h2>Series de esta maquina</h2>
-    {% if session_sets %}
+    {% if grouped_sets %}
         <ul class="set-list workout-set-list">
-            {% for set in session_sets %}
+            {% for group in grouped_sets %}
                 <li class="{% if forloop.last %}latest-set{% endif %}">
                     <div class="set-main">
                         <small>Serie {{ forloop.counter }}</small>
-                        <span>{{ set.formatted_result }}</span>
+                        <span>
+                            {% for segment in group.segments %}
+                                {{ segment.formatted_result }}{% if not forloop.last %} + {% endif %}
+                            {% endfor %}
+                        </span>
+                        {% if group.segments|length > 1 %}
+                            <small>Total {{ group.total_reps }} reps</small>
+                        {% endif %}
                     </div>
-                    <strong class="rep-badge {% if set.reps_target_met %}ok{% else %}warn{% endif %}">
-                        {{ set.reps_feedback_label }}
+                    <strong class="rep-badge {% if group.target_met %}ok{% else %}warn{% endif %}">
+                        {{ group.feedback }}
                     </strong>
-                    <time datetime="{{ set.created_at|date:'c' }}">{{ set.created_at|date:"H:i" }}</time>
+                    <time datetime="{{ group.latest_time|date:'c' }}">{{ group.latest_time|date:"H:i" }}</time>
                 </li>
             {% endfor %}
         </ul>

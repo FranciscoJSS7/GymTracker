@@ -172,6 +172,8 @@ class WorkoutSet(models.Model):
     )
     load = models.DecimalField('carga', max_digits=7, decimal_places=2)
     reps = models.PositiveSmallIntegerField('repeticiones')
+    set_number = models.PositiveSmallIntegerField('numero de serie', null=True, blank=True)
+    segment_order = models.PositiveSmallIntegerField('orden dentro de la serie', default=1)
     created_at = models.DateTimeField('registrada', auto_now_add=True)
 
     class Meta:
@@ -185,10 +187,13 @@ class WorkoutSet(models.Model):
     @property
     def formatted_load(self):
         load = format_decimal_for_display(self.load)
+        kg_equivalent = self.load * Decimal('0.45359237')
         if self.machine.load_type == Machine.LoadType.PIN:
             return f'pin {load}'
         if self.machine.load_type == Machine.LoadType.LEVEL:
             return f'nivel {load}'
+        if self.machine.load_type == Machine.LoadType.LB:
+            return f'{load} lb ({format_decimal_for_display(kg_equivalent)} kg)'
         return f'{load} {self.machine.load_unit_label}'
 
     @property
@@ -208,6 +213,10 @@ class WorkoutSet(models.Model):
         if self.reps_target_met:
             return 'OK'
         return f'Faltaron {self.reps_missing}'
+
+    @property
+    def display_set_number(self):
+        return self.set_number or self.pk
 
 
 class BodyCheckIn(models.Model):

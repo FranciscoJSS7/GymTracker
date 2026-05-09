@@ -115,20 +115,21 @@ def workout_summary(request, session_id):
         .order_by('created_at', 'id')
     )
     machine_ids = sets.values('machine_id').distinct().count()
-    totals = sets.aggregate(total_sets=Count('id'), total_reps=Sum('reps'))
+    totals = sets.aggregate(total_reps=Sum('reps'))
     volume_total = sum((workout_set.load * workout_set.reps for workout_set in sets), Decimal('0'))
     machine_summaries = []
     for machine in Machine.objects.filter(workout_sets__session=session).distinct().order_by('name'):
         machine_sets = [workout_set for workout_set in sets if workout_set.machine_id == machine.pk]
+        grouped_machine_sets = build_grouped_sets(machine_sets)
         max_load = max((workout_set.load for workout_set in machine_sets), default=None)
         machine_summaries.append({
             'machine': machine,
-            'sets': machine_sets,
-            'total_sets': len(machine_sets),
+            'sets': grouped_machine_sets,
+            'total_sets': len(grouped_machine_sets),
             'total_reps': sum(workout_set.reps for workout_set in machine_sets),
             'max_load': format_machine_load(machine, max_load) if max_load is not None else '-',
         })
-    total_series = totals['total_sets'] or 0
+    total_series = sum(item['total_sets'] for item in machine_summaries)
     previous_max_exists = has_new_max_load(session, sets)
     if previous_max_exists:
         message = 'Nuevo máximo registrado.'
@@ -169,6 +170,19 @@ def log_set(request, session_id, machine_id):
             workout_set = form.save(commit=False)
             workout_set.session = session
             workout_set.machine = machine
+            previous_segment = (
+                WorkoutSet.objects
+                .filter(session=session, machine=machine)
+                .order_by('-created_at', '-id')
+                .first()
+            )
+            if request.POST.get('save_mode') == 'same_set' and previous_segment:
+                workout_set.set_number = previous_segment.display_set_number
+                workout_set.segment_order = previous_segment.segment_order + 1
+            else:
+                last_set_number = get_last_set_number(session, machine)
+                workout_set.set_number = last_set_number + 1
+                workout_set.segment_order = 1
             workout_set.save()
             return redirect('log_set', session_id=session.pk, machine_id=machine.pk)
     else:
@@ -184,6 +198,7 @@ def log_set(request, session_id, machine_id):
         total_reps=Sum('reps'),
         max_load=Max('load'),
     )
+    grouped_sets = build_grouped_sets(session_sets)
     previous_set = (
         WorkoutSet.objects
         .select_related('session')
@@ -206,6 +221,7 @@ def log_set(request, session_id, machine_id):
             'machine': machine,
             'form': form,
             'session_sets': session_sets,
+            'grouped_sets': grouped_sets,
             'stats': stats,
             'max_load_label': format_machine_load(machine, stats['max_load']) if stats['max_load'] is not None else '-',
             'previous_set': previous_set,
@@ -608,6 +624,42 @@ def format_machine_load(machine, load):
     if machine.load_type == Machine.LoadType.LEVEL:
         return f'nivel {value}'
     return f'{value} {machine.load_unit_label}'
+
+
+def get_last_set_number(session, machine):
+    existing_numbers = [
+        workout_set.display_set_number
+        for workout_set in WorkoutSet.objects.filter(session=session, machine=machine)
+    ]
+    return max(existing_numbers, default=0)
+
+
+def build_grouped_sets(sets):
+    groups = []
+    group_index = {}
+    fallback_number = 0
+    for workout_set in sets:
+        set_number = workout_set.set_number
+        if set_number is None:
+            fallback_number += 1
+            set_number = fallback_number
+        key = set_number
+        if key not in group_index:
+            group_index[key] = {
+                'number': set_number,
+                'segments': [],
+                'total_reps': 0,
+                'latest_time': workout_set.created_at,
+            }
+            groups.append(group_index[key])
+        group = group_index[key]
+        group['segments'].append(workout_set)
+        group['total_reps'] += workout_set.reps
+        group['latest_time'] = workout_set.created_at
+    for group in groups:
+        group['target_met'] = group['total_reps'] >= 12
+        group['feedback'] = 'OK' if group['target_met'] else f'Faltaron {12 - group["total_reps"]}'
+    return groups
 
 
 def format_duration(duration):

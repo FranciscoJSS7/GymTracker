@@ -25,7 +25,7 @@
             {% for set in recent_sets %}
                 <li>
                     <span>{{ set.formatted_result }}</span>
-                    <time datetime="{{ set.created_at|date:'c' }}">{{ set.session.date }}</time>
+                    <time datetime="{{ set.created_at|date:'c' }}">{{ set.session.date|date:"d/m/Y" }} {{ set.created_at|date:"H:i" }}</time>
                 </li>
             {% endfor %}
         </ul>

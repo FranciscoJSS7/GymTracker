@@ -520,6 +520,10 @@ img {
     font-weight: 850;
 }
 
+.quick-form .secondary-button {
+    margin-top: -6px;
+}
+
 .load-row {
     grid-template-columns: repeat(3, 1fr);
 }

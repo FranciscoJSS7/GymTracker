@@ -48,8 +48,12 @@
             <span>{{ item.max_load }}</span>
         </div>
         <ul class="compact-set-list">
-            {% for set in item.sets %}
-                <li>{{ set.formatted_result }}</li>
+            {% for group in item.sets %}
+                <li>
+                    {% for segment in group.segments %}
+                        {{ segment.formatted_result }}{% if not forloop.last %} + {% endif %}
+                    {% endfor %}
+                </li>
             {% endfor %}
         </ul>
     </section>

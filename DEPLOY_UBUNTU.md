@@ -27,19 +27,32 @@ python manage.py collectstatic
 python manage.py seed_gym
 ```
 
-## Variables de entorno
+## Instalacion lista
 
-Para una prueba privada por Tailscale:
+Hay archivos listos en `deploy/` para tu IP Tailscale `100.91.196.27`:
+
+- `deploy/gymtracker.env.example`
+- `deploy/gymtracker.service`
+- `deploy/setup_ubuntu.sh`
+- `deploy/INSTALL_SERVER.md`
+
+Sigue la guia corta:
 
 ```bash
-export DJANGO_DEBUG=False
-export DJANGO_SECRET_KEY='cambia-esto-por-un-secreto-largo'
-export DJANGO_ALLOWED_HOSTS='127.0.0.1,localhost,IP_TAILSCALE_DEL_SERVIDOR,NOMBRE_TAILSCALE'
-export DJANGO_CSRF_TRUSTED_ORIGINS='http://IP_TAILSCALE_DEL_SERVIDOR:8010,http://NOMBRE_TAILSCALE:8010'
-export DJANGO_SERVE_MEDIA=True
+cat deploy/INSTALL_SERVER.md
 ```
 
-Reemplaza `IP_TAILSCALE_DEL_SERVIDOR` por la IP real de Tailscale.
+## Variables de entorno
+
+Para una prueba privada por Tailscale, el archivo `.env.production` debe quedar asi:
+
+```text
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=cambia-esto-por-un-secreto-largo
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,100.91.196.27
+DJANGO_CSRF_TRUSTED_ORIGINS=http://100.91.196.27:8010
+DJANGO_SERVE_MEDIA=True
+```
 
 ## Ejecutar sin tocar Nginx
 
@@ -55,7 +68,7 @@ Con esta configuracion, WhiteNoise sirve los archivos estaticos y Django sirve `
 Luego abre:
 
 ```text
-http://IP_TAILSCALE_DEL_SERVIDOR:8010/
+http://100.91.196.27:8010/
 ```
 
 ## Ejecutar detras de Nginx mas adelante

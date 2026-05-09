@@ -1,0 +1,15 @@
+[Unit]
+Description=GymTracker private Django app
+After=network.target
+
+[Service]
+User=fran
+Group=www-data
+WorkingDirectory=/home/fran/gymtracker
+EnvironmentFile=/home/fran/gymtracker/.env.production
+ExecStart=/home/fran/gymtracker/.venv/bin/gunicorn gymtracker.wsgi:application --bind 0.0.0.0:8010 --workers 3
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

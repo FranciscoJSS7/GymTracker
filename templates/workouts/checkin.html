@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Check-in - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ today|date:"l d/m" }}</p>
+        <h1>Check-in diario</h1>
+    </div>
+</section>
+
+<section class="action-card">
+    <h2>{% if checkin %}Actualizar registro{% else %}Registrar el dia{% endif %}</h2>
+    <p>Peso, creatina y notas simples para medir progreso real.</p>
+    <p>Entrenamiento hoy: <strong>{% if trained_today %}registrado{% else %}pendiente{% endif %}</strong></p>
+</section>
+
+<form method="post" class="form-stack checkin-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <label>
+        Peso actual (kg)
+        {{ form.body_weight_kg }}
+        {{ form.body_weight_kg.errors }}
+    </label>
+
+    <label class="toggle-row">
+        {{ form.took_creatine }}
+        <span>Tome creatina hoy</span>
+    </label>
+
+    <label>
+        Notas
+        {{ form.notes }}
+        {{ form.notes.errors }}
+    </label>
+
+    <button class="primary-button full" type="submit">Guardar check-in</button>
+</form>
+{% endblock %}

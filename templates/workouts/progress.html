@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Progreso - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ month_start|date:"d/m" }} - {{ today|date:"d/m" }}</p>
+        <h1>Progreso</h1>
+    </div>
+    <a class="primary-button compact" href="{% url 'checkin' %}">Check-in</a>
+</section>
+
+<section class="progress-message">
+    <p>{{ progress_message }}</p>
+</section>
+
+<section class="metric-grid">
+    <article>
+        <span>{{ current_weight|default:"-" }}</span>
+        <p>Peso actual</p>
+    </article>
+    <article>
+        <span>{% if has_weight_change %}{{ weight_change|floatformat:1 }}{% else %}-{% endif %}</span>
+        <p>Cambio total</p>
+    </article>
+    <article>
+        <span>{{ month_workouts }}</span>
+        <p>Entrenos mes</p>
+    </article>
+    <article>
+        <span>{{ week_workouts }}</span>
+        <p>Entrenos semana</p>
+    </article>
+    <article>
+        <span>{{ month_sets }}</span>
+        <p>Series mes</p>
+    </article>
+    <article>
+        <span>{{ month_reps }}</span>
+        <p>Reps mes</p>
+    </article>
+    <article>
+        <span>{{ creatine_days_month }}</span>
+        <p>Dias creatina</p>
+    </article>
+    <article>
+        <span>{{ adherence_week }}%</span>
+        <p>Adherencia gym</p>
+    </article>
+</section>
+
+<div class="button-row progress-actions">
+    <a class="secondary-button" href="{% url 'weight_history' %}">Historial peso</a>
+    <a class="secondary-button" href="{% url 'summary' %}">Resumen base</a>
+</div>
+
+<section class="simple-panel">
+    <h2>Maquinas mas usadas</h2>
+    {% if top_machines %}
+        <ul class="set-list">
+            {% for machine in top_machines %}
+                <li>
+                    <span>{{ machine.machine__name }}</span>
+                    <small>{{ machine.total_sets }} series · {{ machine.total_reps }} reps</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Aun no hay series registradas este mes.</p>
+    {% endif %}
+</section>
+
+<section class="simple-panel">
+    <h2>Mejores cargas</h2>
+    {% if best_loads %}
+        <ul class="set-list">
+            {% for item in best_loads %}
+                <li>
+                    <span>{{ item.machine__name }}</span>
+                    <small>{{ item.best_load }} max</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Registra series para ver tus mejores cargas.</p>
+    {% endif %}
+</section>
+{% endblock %}

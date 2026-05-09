@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet
+from .models import BodyCheckIn, Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet
 
 
 @admin.register(Machine)
@@ -51,3 +51,10 @@ class WorkoutSetAdmin(admin.ModelAdmin):
     list_filter = ('created_at', 'machine')
     search_fields = ('machine__name', 'session__user__username')
     autocomplete_fields = ('session', 'machine')
+
+
+@admin.register(BodyCheckIn)
+class BodyCheckInAdmin(admin.ModelAdmin):
+    list_display = ('user', 'date', 'body_weight_kg', 'took_creatine', 'updated_at')
+    list_filter = ('date', 'took_creatine')
+    search_fields = ('user__username', 'notes')

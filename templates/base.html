@@ -44,8 +44,11 @@
             <a class="{% if active_nav == 'machines' %}active{% endif %}" href="{% url 'machine_list' %}">
                 <span>Maquinas</span>
             </a>
-            <a class="{% if active_nav == 'summary' %}active{% endif %}" href="{% url 'summary' %}">
-                <span>Resumen</span>
+            <a class="{% if active_nav == 'progress' %}active{% endif %}" href="{% url 'progress' %}">
+                <span>Progreso</span>
+            </a>
+            <a class="{% if active_nav == 'checkin' %}active{% endif %}" href="{% url 'checkin' %}">
+                <span>Check-in</span>
             </a>
         </nav>
     {% endif %}

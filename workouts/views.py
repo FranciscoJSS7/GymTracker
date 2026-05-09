@@ -1,12 +1,14 @@
 from decimal import Decimal
+from datetime import timedelta
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Max, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import MachineForm, RoutineForm, WorkoutSetForm
-from .models import Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet
+from .forms import BodyCheckInForm, MachineForm, RoutineForm, WorkoutSetForm
+from .models import BodyCheckIn, Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet
 
 
 @login_required
@@ -301,6 +303,129 @@ def summary(request):
     )
 
 
+@login_required
+def checkin(request):
+    today_date = timezone.localdate()
+    checkin_obj = BodyCheckIn.objects.filter(user=request.user, date=today_date).first()
+    trained_today = WorkoutSession.objects.filter(user=request.user, date=today_date).exists()
+
+    if request.method == 'POST':
+        form = BodyCheckInForm(request.POST, instance=checkin_obj)
+        if form.is_valid():
+            body_checkin = form.save(commit=False)
+            body_checkin.user = request.user
+            body_checkin.date = today_date
+            body_checkin.save()
+            messages.success(request, 'Check-in guardado.')
+            return redirect('progress')
+    else:
+        form = BodyCheckInForm(instance=checkin_obj)
+
+    return render(
+        request,
+        'workouts/checkin.html',
+        {
+            'form': form,
+            'today': today_date,
+            'checkin': checkin_obj,
+            'trained_today': trained_today,
+            'active_nav': 'checkin',
+        },
+    )
+
+
+@login_required
+def progress(request):
+    today_date = timezone.localdate()
+    week_start = today_date - timedelta(days=today_date.weekday())
+    month_start = today_date.replace(day=1)
+
+    checkins = BodyCheckIn.objects.filter(user=request.user).order_by('date')
+    first_checkin = checkins.first()
+    latest_checkin = checkins.last()
+    month_checkins = checkins.filter(date__gte=month_start, date__lte=today_date)
+
+    current_weight = latest_checkin.body_weight_kg if latest_checkin else None
+    weight_change = None
+    if first_checkin and latest_checkin:
+        weight_change = latest_checkin.body_weight_kg - first_checkin.body_weight_kg
+
+    month_sessions = WorkoutSession.objects.filter(
+        user=request.user,
+        date__gte=month_start,
+        date__lte=today_date,
+    )
+    week_sessions = WorkoutSession.objects.filter(
+        user=request.user,
+        date__gte=week_start,
+        date__lte=today_date,
+    )
+    month_sets = WorkoutSet.objects.filter(session__in=month_sessions)
+    set_totals = month_sets.aggregate(total_sets=Count('id'), total_reps=Sum('reps'))
+    week_session_count = week_sessions.count()
+    adherence_week = min(100, round((week_session_count / 3) * 100))
+
+    top_machines = (
+        month_sets.values('machine__name')
+        .annotate(total_sets=Count('id'), total_reps=Sum('reps'))
+        .order_by('-total_sets', 'machine__name')[:5]
+    )
+    best_loads = (
+        month_sets
+        .values('machine__name')
+        .annotate(best_load=Max('load'))
+        .order_by('machine__name')
+    )
+
+    progress_message = get_progress_message(first_checkin, latest_checkin, week_session_count)
+
+    return render(
+        request,
+        'workouts/progress.html',
+        {
+            'today': today_date,
+            'month_start': month_start,
+            'week_start': week_start,
+            'current_weight': current_weight,
+            'weight_change': weight_change,
+            'has_weight_change': weight_change is not None,
+            'month_workouts': month_sessions.count(),
+            'week_workouts': week_session_count,
+            'month_sets': set_totals['total_sets'] or 0,
+            'month_reps': set_totals['total_reps'] or 0,
+            'creatine_days_month': month_checkins.filter(took_creatine=True).count(),
+            'adherence_week': adherence_week,
+            'top_machines': top_machines,
+            'best_loads': best_loads,
+            'progress_message': progress_message,
+            'active_nav': 'progress',
+        },
+    )
+
+
+@login_required
+def weight_history(request):
+    checkins = BodyCheckIn.objects.filter(user=request.user).order_by('-date')
+    rows = []
+    previous = None
+    for item in reversed(list(checkins)):
+        difference = None
+        if previous:
+            difference = item.body_weight_kg - previous.body_weight_kg
+        rows.append({'checkin': item, 'difference': difference})
+        previous = item
+    rows.reverse()
+
+    return render(
+        request,
+        'workouts/weight_history.html',
+        {
+            'rows': rows,
+            'active_nav': 'progress',
+        },
+    )
+
+
 def get_load_step(machine):
     steps = {
         Machine.LoadType.KG: Decimal('2.5'),
@@ -320,3 +445,15 @@ def get_quick_loads(last_load, step):
         {'label': 'Repetir ultima', 'value': last_load},
         {'label': 'Subir carga', 'value': last_load + step},
     ]
+
+
+def get_progress_message(first_checkin, latest_checkin, week_session_count):
+    if not first_checkin or not latest_checkin:
+        return 'Registra tu primer peso para empezar a medir progreso.'
+    if week_session_count >= 3:
+        return 'Cumpliste la meta semanal.'
+    if latest_checkin.body_weight_kg > first_checkin.body_weight_kg:
+        return 'Vas subiendo, buen progreso.'
+    if latest_checkin.body_weight_kg < first_checkin.body_weight_kg:
+        return 'Estas bajando, revisa comida y constancia.'
+    return 'Aun puedes completar tu meta semanal.'

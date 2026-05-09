@@ -153,3 +153,31 @@ class WorkoutSet(models.Model):
 
     def __str__(self):
         return f'{self.machine} - {self.load} x {self.reps}'
+
+
+class BodyCheckIn(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='body_checkins',
+    )
+    date = models.DateField('fecha')
+    body_weight_kg = models.DecimalField('peso corporal kg', max_digits=5, decimal_places=2)
+    took_creatine = models.BooleanField('tomo creatina', default=False)
+    notes = models.TextField('notas', blank=True)
+    created_at = models.DateTimeField('creado', auto_now_add=True)
+    updated_at = models.DateTimeField('actualizado', auto_now=True)
+
+    class Meta:
+        ordering = ['-date']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'date'],
+                name='unique_body_checkin_per_user_date',
+            ),
+        ]
+        verbose_name = 'check-in fisico'
+        verbose_name_plural = 'check-ins fisicos'
+
+    def __str__(self):
+        return f'{self.user} - {self.date} - {self.body_weight_kg} kg'

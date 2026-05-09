@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de peso - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Seguimiento fisico</p>
+        <h1>Historial de peso</h1>
+    </div>
+    <a class="primary-button compact" href="{% url 'checkin' %}">Nuevo</a>
+</section>
+
+<section class="simple-panel">
+    {% if rows %}
+        <ul class="set-list weight-list">
+            {% for row in rows %}
+                <li>
+                    <div>
+                        <span>{{ row.checkin.body_weight_kg }} kg</span>
+                        <p>{{ row.checkin.date|date:"d/m/Y" }}</p>
+                    </div>
+                    <small>
+                        {% if row.difference is None %}
+                            primer registro
+                        {% elif row.difference > 0 %}
+                            +{{ row.difference|floatformat:1 }} kg
+                        {% else %}
+                            {{ row.difference|floatformat:1 }} kg
+                        {% endif %}
+                    </small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">Todavia no registras peso corporal.</p>
+    {% endif %}
+</section>
+{% endblock %}

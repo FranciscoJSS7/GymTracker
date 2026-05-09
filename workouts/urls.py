@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('hoy/', views.today, name='today'),
+    path('hoy/cancelar/', views.cancel_today_workout, name='cancel_today_workout'),
     path('rutinas/<int:routine_id>/iniciar/', views.start_workout, name='start_workout'),
     path('entrenamientos/<int:session_id>/', views.workout_detail, name='workout_detail'),
     path('entrenamientos/<int:session_id>/finalizar/', views.finish_workout, name='finish_workout'),
@@ -14,6 +15,8 @@ urlpatterns = [
         views.log_set,
         name='log_set',
     ),
+    path('series/<int:set_id>/editar/', views.workout_set_update, name='workout_set_update'),
+    path('series/<int:set_id>/eliminar/', views.workout_set_delete, name='workout_set_delete'),
     path('maquinas/', views.machine_list, name='machine_list'),
     path('maquinas/nueva/', views.machine_create, name='machine_create'),
     path('maquinas/<int:pk>/', views.machine_detail, name='machine_detail'),

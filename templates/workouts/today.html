@@ -16,6 +16,18 @@
         <h2>{{ active_session.routine.name|default:"Sin rutina" }}</h2>
         <p>{{ active_session.date|date:"d/m/Y" }}</p>
         <a class="primary-button full" href="{% url 'workout_detail' active_session.pk %}">Continuar</a>
+        <form method="post" action="{% url 'cancel_today_workout' %}">
+            {% csrf_token %}
+            <button class="danger-button full" type="submit">Cancelar entrenamiento de hoy</button>
+        </form>
+    </section>
+{% else %}
+    <section class="mini-panel">
+        <p>No hay entrenamiento activo hoy.</p>
+        <form method="post" action="{% url 'cancel_today_workout' %}">
+            {% csrf_token %}
+            <button class="secondary-button full" type="submit">Cancelar entrenamiento de hoy</button>
+        </form>
     </section>
 {% endif %}
 

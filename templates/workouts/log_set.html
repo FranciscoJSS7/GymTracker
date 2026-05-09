@@ -88,7 +88,14 @@
                         <small>Serie {{ forloop.counter }}</small>
                         <span>
                             {% for segment in group.segments %}
-                                {{ segment.formatted_result }}{% if not forloop.last %} + {% endif %}
+                                <span class="segment-line">
+                                    {{ segment.formatted_result }}
+                                    <a href="{% url 'workout_set_update' segment.pk %}">Editar</a>
+                                    <form method="post" action="{% url 'workout_set_delete' segment.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit">Eliminar</button>
+                                    </form>
+                                </span>
                             {% endfor %}
                         </span>
                         {% if group.segments|length > 1 %}

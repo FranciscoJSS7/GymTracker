@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Editar serie - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ workout_set.machine.name }}</p>
+        <h1>Editar serie</h1>
+    </div>
+</section>
+
+<section class="mini-panel">
+    <p>Actual: <strong>{{ workout_set.formatted_result }}</strong></p>
+    <p>Hora: {{ workout_set.created_at|date:"H:i" }}</p>
+</section>
+
+<form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="input-pair">
+        <label>
+            Carga
+            {{ form.load }}
+            {{ form.load.errors }}
+        </label>
+        <label>
+            Reps
+            {{ form.reps }}
+            {{ form.reps.errors }}
+        </label>
+    </div>
+
+    <div class="button-row">
+        <button class="primary-button" type="submit">Guardar</button>
+        <a class="secondary-button" href="{% url 'log_set' workout_set.session_id workout_set.machine_id %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

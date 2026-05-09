@@ -64,6 +64,28 @@ def start_workout(request, routine_id):
 
 
 @login_required
+def cancel_today_workout(request):
+    if request.method == 'POST':
+        today_date = timezone.localdate()
+        session = (
+            WorkoutSession.objects
+            .filter(
+                user=request.user,
+                date=today_date,
+                status=WorkoutSession.Status.ACTIVE,
+            )
+            .order_by('-started_at')
+            .first()
+        )
+        if session:
+            session.delete()
+            messages.success(request, 'Entrenamiento de hoy cancelado.')
+        else:
+            messages.info(request, 'No hay entrenamiento activo para cancelar.')
+    return redirect('today')
+
+
+@login_required
 def workout_detail(request, session_id):
     session = get_object_or_404(
         WorkoutSession.objects.select_related('routine'),
@@ -82,6 +104,7 @@ def workout_detail(request, session_id):
         {
             'session': session,
             'routine_exercises': routine_exercises,
+            'today': timezone.localdate(),
             'active_nav': 'today',
         },
     )
@@ -229,6 +252,52 @@ def log_set(request, session_id, machine_id):
             'active_nav': 'today',
         },
     )
+
+
+@login_required
+def workout_set_update(request, set_id):
+    workout_set = get_object_or_404(
+        WorkoutSet.objects.select_related('session', 'machine'),
+        pk=set_id,
+        session__user=request.user,
+    )
+    if request.method == 'POST':
+        form = WorkoutSetForm(request.POST, instance=workout_set)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Serie actualizada.')
+            return redirect(
+                'log_set',
+                session_id=workout_set.session_id,
+                machine_id=workout_set.machine_id,
+            )
+    else:
+        form = WorkoutSetForm(instance=workout_set)
+
+    return render(
+        request,
+        'workouts/set_form.html',
+        {
+            'form': form,
+            'workout_set': workout_set,
+            'active_nav': 'today',
+        },
+    )
+
+
+@login_required
+def workout_set_delete(request, set_id):
+    workout_set = get_object_or_404(
+        WorkoutSet.objects.select_related('session', 'machine'),
+        pk=set_id,
+        session__user=request.user,
+    )
+    session_id = workout_set.session_id
+    machine_id = workout_set.machine_id
+    if request.method == 'POST':
+        workout_set.delete()
+        messages.success(request, 'Serie eliminada.')
+    return redirect('log_set', session_id=session_id, machine_id=machine_id)
 
 
 @login_required

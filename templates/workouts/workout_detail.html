@@ -41,4 +41,11 @@
     {% csrf_token %}
     <button class="secondary-button full" type="submit">Finalizar rutina</button>
 </form>
+
+{% if session.status == 'active' and session.date == today %}
+    <form method="post" action="{% url 'cancel_today_workout' %}" class="cancel-workout-form">
+        {% csrf_token %}
+        <button class="danger-button full" type="submit">Cancelar entrenamiento de hoy</button>
+    </form>
+{% endif %}
 {% endblock %}

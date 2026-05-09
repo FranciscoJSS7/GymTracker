@@ -158,7 +158,8 @@ img {
 }
 
 .primary-button,
-.secondary-button {
+.secondary-button,
+.danger-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -184,6 +185,12 @@ img {
     background: var(--surface);
     border-color: var(--line);
     color: var(--text);
+}
+
+.danger-button {
+    background: #fee4e2;
+    border-color: #fecdca;
+    color: var(--danger);
 }
 
 .primary-button.compact {
@@ -703,6 +710,36 @@ img {
     z-index: 15;
     margin-top: 18px;
     padding: 10px 0 0;
+}
+
+.cancel-workout-form {
+    margin-top: 10px;
+}
+
+.action-card form {
+    margin: 0;
+}
+
+.segment-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 2px 0;
+}
+
+.segment-line a,
+.segment-line button {
+    border: 0;
+    background: transparent;
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 850;
+    padding: 0;
+}
+
+.segment-line form {
+    margin: 0;
 }
 
 .machine-summary {

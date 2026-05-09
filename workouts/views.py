@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import BodyCheckInForm, MachineForm, RoutineForm, WorkoutSetForm
-from .models import BodyCheckIn, Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet
+from .models import BodyCheckIn, Machine, Routine, RoutineExercise, WorkoutSession, WorkoutSet, format_decimal_for_display
 
 
 @login_required
@@ -22,7 +22,7 @@ def today(request):
     active_session = (
         WorkoutSession.objects
         .select_related('routine')
-        .filter(user=request.user, date=today_date)
+        .filter(user=request.user, date=today_date, status=WorkoutSession.Status.ACTIVE)
         .order_by('-started_at')
         .first()
     )
@@ -45,7 +45,12 @@ def start_workout(request, routine_id):
     today_date = timezone.localdate()
     session = (
         WorkoutSession.objects
-        .filter(user=request.user, routine=routine, date=today_date)
+        .filter(
+            user=request.user,
+            routine=routine,
+            date=today_date,
+            status=WorkoutSession.Status.ACTIVE,
+        )
         .order_by('id')
         .first()
     )
@@ -83,6 +88,73 @@ def workout_detail(request, session_id):
 
 
 @login_required
+def finish_workout(request, session_id):
+    session = get_object_or_404(
+        WorkoutSession.objects.select_related('routine'),
+        pk=session_id,
+        user=request.user,
+    )
+    if request.method == 'POST':
+        session.status = WorkoutSession.Status.COMPLETED
+        session.finished_at = timezone.now()
+        session.save(update_fields=['status', 'finished_at'])
+    return redirect('workout_summary', session_id=session.pk)
+
+
+@login_required
+def workout_summary(request, session_id):
+    session = get_object_or_404(
+        WorkoutSession.objects.select_related('routine'),
+        pk=session_id,
+        user=request.user,
+    )
+    sets = (
+        WorkoutSet.objects
+        .select_related('machine')
+        .filter(session=session)
+        .order_by('created_at', 'id')
+    )
+    machine_ids = sets.values('machine_id').distinct().count()
+    totals = sets.aggregate(total_sets=Count('id'), total_reps=Sum('reps'))
+    volume_total = sum((workout_set.load * workout_set.reps for workout_set in sets), Decimal('0'))
+    machine_summaries = []
+    for machine in Machine.objects.filter(workout_sets__session=session).distinct().order_by('name'):
+        machine_sets = [workout_set for workout_set in sets if workout_set.machine_id == machine.pk]
+        max_load = max((workout_set.load for workout_set in machine_sets), default=None)
+        machine_summaries.append({
+            'machine': machine,
+            'sets': machine_sets,
+            'total_sets': len(machine_sets),
+            'total_reps': sum(workout_set.reps for workout_set in machine_sets),
+            'max_load': format_machine_load(machine, max_load) if max_load is not None else '-',
+        })
+    total_series = totals['total_sets'] or 0
+    previous_max_exists = has_new_max_load(session, sets)
+    if previous_max_exists:
+        message = 'Nuevo máximo registrado.'
+    elif total_series >= 12:
+        message = 'Buen entrenamiento, completaste buen volumen.'
+    else:
+        message = 'Entrenamiento corto, pero suma constancia.'
+
+    return render(
+        request,
+        'workouts/workout_summary.html',
+        {
+            'session': session,
+            'duration_label': format_duration(session.duration),
+            'total_exercises': machine_ids,
+            'total_sets': total_series,
+            'total_reps': totals['total_reps'] or 0,
+            'volume_total': format_decimal_for_display(volume_total),
+            'machine_summaries': machine_summaries,
+            'message': message,
+            'active_nav': 'today',
+        },
+    )
+
+
+@login_required
 def log_set(request, session_id, machine_id):
     session = get_object_or_404(
         WorkoutSession.objects.select_related('routine'),
@@ -105,7 +177,7 @@ def log_set(request, session_id, machine_id):
     session_sets = (
         WorkoutSet.objects
         .filter(session=session, machine=machine)
-        .order_by('-created_at')
+        .order_by('created_at', 'id')
     )
     stats = session_sets.aggregate(
         total_sets=Count('id'),
@@ -121,6 +193,7 @@ def log_set(request, session_id, machine_id):
         .first()
     )
     last_reference_set = session_sets.first() or previous_set
+    last_reference_set = session_sets.last() or previous_set
     last_load = last_reference_set.load if last_reference_set else None
     step = get_load_step(machine)
     quick_loads = get_quick_loads(last_load, step)
@@ -134,6 +207,7 @@ def log_set(request, session_id, machine_id):
             'form': form,
             'session_sets': session_sets,
             'stats': stats,
+            'max_load_label': format_machine_load(machine, stats['max_load']) if stats['max_load'] is not None else '-',
             'previous_set': previous_set,
             'quick_loads': quick_loads,
             'active_nav': 'today',
@@ -450,6 +524,44 @@ def get_quick_loads(last_load, step):
 def format_decimal_input(value):
     normalized = value.quantize(Decimal('0.01')).normalize()
     return format(normalized, 'f')
+
+
+def format_machine_load(machine, load):
+    if load is None:
+        return '-'
+    value = format_decimal_for_display(load)
+    if machine.load_type == Machine.LoadType.PIN:
+        return f'pin {value}'
+    if machine.load_type == Machine.LoadType.LEVEL:
+        return f'nivel {value}'
+    return f'{value} {machine.load_unit_label}'
+
+
+def format_duration(duration):
+    if not duration:
+        return '-'
+    total_minutes = max(1, round(duration.total_seconds() / 60))
+    hours, minutes = divmod(total_minutes, 60)
+    if hours:
+        return f'{hours} h {minutes} min'
+    return f'{minutes} min'
+
+
+def has_new_max_load(session, sets):
+    for workout_set in sets:
+        previous_max = (
+            WorkoutSet.objects
+            .filter(
+                session__user=session.user,
+                machine=workout_set.machine,
+                created_at__lt=workout_set.created_at,
+            )
+            .exclude(session=session)
+            .aggregate(max_load=Max('load'))['max_load']
+        )
+        if previous_max is not None and workout_set.load > previous_max:
+            return True
+    return False
 
 
 def get_progress_message(first_checkin, latest_checkin, week_session_count):

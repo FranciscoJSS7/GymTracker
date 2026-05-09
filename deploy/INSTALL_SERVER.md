@@ -69,6 +69,20 @@ http://100.91.196.27:8010/
 
 Deten la prueba con `Ctrl+C`.
 
+## Media si usas Nginx
+
+Si mas adelante pones GymTracker detras de Nginx, agrega esto al bloque de GymTracker para que las fotos de maquinas se vean:
+
+```nginx
+location /static/ {
+    alias /home/fran/gymtracker/staticfiles/;
+}
+
+location /media/ {
+    alias /home/fran/gymtracker/media/;
+}
+```
+
 ## 5. Dejarlo como servicio
 
 ```bash

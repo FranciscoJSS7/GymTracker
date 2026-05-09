@@ -91,6 +91,20 @@ GymTracker quedaria separado:
 nginx opcional -> 127.0.0.1:8010
 ```
 
+Si lo pones detras de Nginx, agrega alias para archivos subidos y estaticos dentro del bloque de GymTracker:
+
+```nginx
+location /static/ {
+    alias /home/fran/gymtracker/staticfiles/;
+}
+
+location /media/ {
+    alias /home/fran/gymtracker/media/;
+}
+```
+
+El alias `/media/` es necesario para que se vean las fotos subidas de las maquinas.
+
 ## Comprobar puertos
 
 ```bash

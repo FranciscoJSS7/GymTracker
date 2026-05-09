@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Resumen entrenamiento - GymTracker{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">{{ session.date|date:"d/m/Y" }}</p>
+        <h1>{{ session.routine.name|default:"Entrenamiento" }}</h1>
+    </div>
+</section>
+
+<section class="progress-message">
+    <p>{{ message }}</p>
+</section>
+
+<section class="metric-grid">
+    <article>
+        <span>{{ total_exercises }}</span>
+        <p>ejercicios</p>
+    </article>
+    <article>
+        <span>{{ total_sets }}</span>
+        <p>series</p>
+    </article>
+    <article>
+        <span>{{ total_reps }}</span>
+        <p>reps</p>
+    </article>
+    <article>
+        <span>{{ volume_total }}</span>
+        <p>volumen</p>
+    </article>
+</section>
+
+<section class="mini-panel">
+    <p><strong>Inicio:</strong> {{ session.started_at|date:"H:i" }}</p>
+    <p><strong>Termino:</strong> {% if session.finished_at %}{{ session.finished_at|date:"H:i" }}{% else %}-{% endif %}</p>
+    <p><strong>Duracion:</strong> {{ duration_label }}</p>
+</section>
+
+{% for item in machine_summaries %}
+    <section class="simple-panel machine-summary">
+        <h2>{{ item.machine.name }}</h2>
+        <div class="summary-row">
+            <span>{{ item.total_sets }} series</span>
+            <span>{{ item.total_reps }} reps</span>
+            <span>{{ item.max_load }}</span>
+        </div>
+        <ul class="compact-set-list">
+            {% for set in item.sets %}
+                <li>{{ set.formatted_result }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% empty %}
+    <section class="empty-state">
+        <h2>Sin series registradas</h2>
+        <p>Finalizaste la rutina sin registrar series.</p>
+    </section>
+{% endfor %}
+
+<a class="primary-button full" href="{% url 'today' %}">Volver a hoy</a>
+{% endblock %}

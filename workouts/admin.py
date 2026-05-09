@@ -39,8 +39,8 @@ class WorkoutSetInline(admin.TabularInline):
 
 @admin.register(WorkoutSession)
 class WorkoutSessionAdmin(admin.ModelAdmin):
-    list_display = ('user', 'routine', 'date', 'started_at', 'finished_at')
-    list_filter = ('date', 'routine')
+    list_display = ('user', 'routine', 'date', 'status', 'started_at', 'finished_at')
+    list_filter = ('date', 'routine', 'status')
     search_fields = ('user__username', 'routine__name')
     inlines = (WorkoutSetInline,)
 

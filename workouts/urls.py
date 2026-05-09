@@ -7,6 +7,8 @@ urlpatterns = [
     path('hoy/', views.today, name='today'),
     path('rutinas/<int:routine_id>/iniciar/', views.start_workout, name='start_workout'),
     path('entrenamientos/<int:session_id>/', views.workout_detail, name='workout_detail'),
+    path('entrenamientos/<int:session_id>/finalizar/', views.finish_workout, name='finish_workout'),
+    path('entrenamientos/<int:session_id>/resumen/', views.workout_summary, name='workout_summary'),
     path(
         'entrenamientos/<int:session_id>/maquinas/<int:machine_id>/',
         views.log_set,

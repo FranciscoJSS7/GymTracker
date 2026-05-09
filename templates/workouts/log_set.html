@@ -21,7 +21,7 @@
 {% if previous_set %}
     <section class="mini-panel">
         <p class="eyebrow">Ultimo registro anterior</p>
-        <strong>{{ previous_set.load }} x {{ previous_set.reps }}</strong>
+        <strong>{{ previous_set.formatted_result }}</strong>
         <span>{{ previous_set.session.date|date:"d/m/Y" }}</span>
     </section>
 {% endif %}
@@ -36,7 +36,7 @@
         <p>reps</p>
     </div>
     <div>
-        <span>{{ stats.max_load|default:"-" }}</span>
+        <span>{{ max_load_label }}</span>
         <p>max</p>
     </div>
 </section>
@@ -78,10 +78,16 @@
 <section class="simple-panel">
     <h2>Series de esta maquina</h2>
     {% if session_sets %}
-        <ul class="set-list">
+        <ul class="set-list workout-set-list">
             {% for set in session_sets %}
-                <li>
-                    <span>{{ set.load }} x {{ set.reps }}</span>
+                <li class="{% if forloop.last %}latest-set{% endif %}">
+                    <div class="set-main">
+                        <small>Serie {{ forloop.counter }}</small>
+                        <span>{{ set.formatted_result }}</span>
+                    </div>
+                    <strong class="rep-badge {% if set.reps_target_met %}ok{% else %}warn{% endif %}">
+                        {{ set.reps_feedback_label }}
+                    </strong>
                     <time datetime="{{ set.created_at|date:'c' }}">{{ set.created_at|date:"H:i" }}</time>
                 </li>
             {% endfor %}

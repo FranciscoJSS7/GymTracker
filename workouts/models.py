@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
@@ -42,6 +44,16 @@ class Machine(models.Model):
 
     def get_absolute_url(self):
         return reverse('machine_detail', kwargs={'pk': self.pk})
+
+    @property
+    def load_unit_label(self):
+        labels = {
+            self.LoadType.KG: 'kg',
+            self.LoadType.LB: 'lb',
+            self.LoadType.PIN: 'pin',
+            self.LoadType.LEVEL: 'nivel',
+        }
+        return labels.get(self.load_type, self.load_type)
 
 
 class Routine(models.Model):
@@ -105,6 +117,10 @@ class RoutineExercise(models.Model):
 
 
 class WorkoutSession(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = 'active', 'Activa'
+        COMPLETED = 'completed', 'Finalizada'
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -118,6 +134,12 @@ class WorkoutSession(models.Model):
         blank=True,
     )
     date = models.DateField('fecha')
+    status = models.CharField(
+        'estado',
+        max_length=16,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+    )
     started_at = models.DateTimeField('inicio', auto_now_add=True)
     finished_at = models.DateTimeField('termino', null=True, blank=True)
 
@@ -129,6 +151,12 @@ class WorkoutSession(models.Model):
     def __str__(self):
         routine = self.routine.name if self.routine else 'Sin rutina'
         return f'{self.user} - {routine} - {self.date}'
+
+    @property
+    def duration(self):
+        if not self.finished_at:
+            return None
+        return self.finished_at - self.started_at
 
 
 class WorkoutSet(models.Model):
@@ -153,6 +181,33 @@ class WorkoutSet(models.Model):
 
     def __str__(self):
         return f'{self.machine} - {self.load} x {self.reps}'
+
+    @property
+    def formatted_load(self):
+        load = format_decimal_for_display(self.load)
+        if self.machine.load_type == Machine.LoadType.PIN:
+            return f'pin {load}'
+        if self.machine.load_type == Machine.LoadType.LEVEL:
+            return f'nivel {load}'
+        return f'{load} {self.machine.load_unit_label}'
+
+    @property
+    def formatted_result(self):
+        return f'{self.formatted_load} x {self.reps}'
+
+    @property
+    def reps_target_met(self):
+        return self.reps >= 12
+
+    @property
+    def reps_missing(self):
+        return max(0, 12 - self.reps)
+
+    @property
+    def reps_feedback_label(self):
+        if self.reps_target_met:
+            return 'OK'
+        return f'Faltaron {self.reps_missing}'
 
 
 class BodyCheckIn(models.Model):
@@ -181,3 +236,9 @@ class BodyCheckIn(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.date} - {self.body_weight_kg} kg'
+
+
+def format_decimal_for_display(value):
+    normalized = value.quantize(Decimal('0.01')).normalize()
+    text = format(normalized, 'f')
+    return text.replace('.', ',')

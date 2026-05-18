@@ -5,7 +5,7 @@
 {% block content %}
 <section class="page-header">
     <div>
-        <p class="eyebrow">{{ session.date|date:"d/m/Y" }} · {{ session.get_status_display }}</p>
+        <p class="eyebrow">{{ session.date|date:"d/m/Y" }} - {{ session.get_status_display }}</p>
         <h1>{{ session.routine.name|default:"Entrenamiento" }}</h1>
     </div>
 </section>

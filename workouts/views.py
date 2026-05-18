@@ -193,6 +193,7 @@ def log_set(request, session_id, machine_id):
             workout_set = form.save(commit=False)
             workout_set.session = session
             workout_set.machine = machine
+            previous_best_load = get_previous_best_load(request.user, machine, session)
             previous_segment = (
                 WorkoutSet.objects
                 .filter(session=session, machine=machine)
@@ -207,6 +208,12 @@ def log_set(request, session_id, machine_id):
                 workout_set.set_number = last_set_number + 1
                 workout_set.segment_order = 1
             workout_set.save()
+            feedback = [f'Serie guardada: {workout_set.formatted_result}']
+            if workout_set.reps >= 12:
+                feedback.append('Meta cumplida')
+            if previous_best_load is None or workout_set.load > previous_best_load:
+                feedback.append('Nuevo PR')
+            messages.success(request, '. '.join(feedback) + '.')
             return redirect('log_set', session_id=session.pk, machine_id=machine.pk)
     else:
         form = WorkoutSetForm()
@@ -216,12 +223,14 @@ def log_set(request, session_id, machine_id):
         .filter(session=session, machine=machine)
         .order_by('created_at', 'id')
     )
-    stats = session_sets.aggregate(
-        total_sets=Count('id'),
-        total_reps=Sum('reps'),
-        max_load=Max('load'),
-    )
+    stats = session_sets.aggregate(total_reps=Sum('reps'), max_load=Max('load'))
     grouped_sets = build_grouped_sets(session_sets)
+    previous_best_load = get_previous_best_load(request.user, machine, session)
+    for group in grouped_sets:
+        group['is_pr'] = (
+            previous_best_load is not None
+            and any(segment.load > previous_best_load for segment in group['segments'])
+        )
     previous_set = (
         WorkoutSet.objects
         .select_related('session')
@@ -235,6 +244,9 @@ def log_set(request, session_id, machine_id):
     last_load = last_reference_set.load if last_reference_set else None
     step = get_load_step(machine)
     quick_loads = get_quick_loads(last_load, step)
+    exercise_volume = sum((workout_set.load * workout_set.reps for workout_set in session_sets), Decimal('0'))
+    suggestion = get_next_set_suggestion(grouped_sets[-1], machine) if grouped_sets else None
+    next_machine = get_next_machine(session, machine)
 
     return render(
         request,
@@ -245,10 +257,17 @@ def log_set(request, session_id, machine_id):
             'form': form,
             'session_sets': session_sets,
             'grouped_sets': grouped_sets,
-            'stats': stats,
+            'exercise_summary': {
+                'total_sets': len(grouped_sets),
+                'total_reps': stats['total_reps'] or 0,
+                'max_load': format_machine_load(machine, stats['max_load']) if stats['max_load'] is not None else '-',
+                'volume': format_volume(machine, exercise_volume),
+            },
             'max_load_label': format_machine_load(machine, stats['max_load']) if stats['max_load'] is not None else '-',
             'previous_set': previous_set,
             'quick_loads': quick_loads,
+            'suggestion': suggestion,
+            'next_machine': next_machine,
             'active_nav': 'today',
         },
     )
@@ -693,6 +712,53 @@ def format_machine_load(machine, load):
     if machine.load_type == Machine.LoadType.LEVEL:
         return f'nivel {value}'
     return f'{value} {machine.load_unit_label}'
+
+
+def format_volume(machine, volume):
+    value = format_decimal_for_display(volume)
+    if machine.load_type == Machine.LoadType.LB:
+        kg_value = format_decimal_for_display(volume * Decimal('0.45359237'))
+        return f'{value} lb ({kg_value} kg)'
+    if machine.load_type == Machine.LoadType.PIN:
+        return f'pin {value}'
+    if machine.load_type == Machine.LoadType.LEVEL:
+        return f'nivel {value}'
+    return f'{value} {machine.load_unit_label}'
+
+
+def get_previous_best_load(user, machine, session):
+    return (
+        WorkoutSet.objects
+        .filter(session__user=user, machine=machine)
+        .exclude(session=session)
+        .aggregate(max_load=Max('load'))['max_load']
+    )
+
+
+def get_next_machine(session, current_machine):
+    if not session.routine:
+        return None
+    ordered_items = list(
+        RoutineExercise.objects
+        .select_related('machine')
+        .filter(routine=session.routine)
+        .order_by('order', 'machine__name')
+    )
+    for index, item in enumerate(ordered_items):
+        if item.machine_id == current_machine.pk and index + 1 < len(ordered_items):
+            return ordered_items[index + 1].machine
+    return None
+
+
+def get_next_set_suggestion(group, machine):
+    total_reps = group['total_reps']
+    last_segment = group['segments'][-1]
+    load = last_segment.formatted_load
+    if total_reps >= 12:
+        return f'Sugerencia: mantén o sube desde {load}.'
+    if total_reps >= 8:
+        return f'Sugerencia: repite {load} e intenta llegar a 12 reps.'
+    return f'Sugerencia: baja carga desde {load} para acercarte a 12 reps.'
 
 
 def get_last_set_number(session, machine):

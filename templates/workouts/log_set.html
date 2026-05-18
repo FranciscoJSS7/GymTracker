@@ -26,13 +26,32 @@
     </section>
 {% endif %}
 
-<section class="stats-grid">
+<section class="exercise-summary-card">
     <div>
-        <span>{{ stats.total_sets|default:0 }}</span>
+        <span>{{ exercise_summary.total_sets }}</span>
+        <p>series hoy</p>
+    </div>
+    <div>
+        <span>{{ exercise_summary.total_reps }}</span>
+        <p>reps</p>
+    </div>
+    <div>
+        <span>{{ exercise_summary.max_load }}</span>
+        <p>mejor carga</p>
+    </div>
+    <div>
+        <span>{{ exercise_summary.volume }}</span>
+        <p>volumen aprox.</p>
+    </div>
+</section>
+
+<section class="stats-grid compact-stats">
+    <div>
+        <span>{{ exercise_summary.total_sets }}</span>
         <p>series</p>
     </div>
     <div>
-        <span>{{ stats.total_reps|default:0 }}</span>
+        <span>{{ exercise_summary.total_reps }}</span>
         <p>reps</p>
     </div>
     <div>
@@ -81,36 +100,58 @@
 <section class="simple-panel">
     <h2>Series de esta maquina</h2>
     {% if grouped_sets %}
-        <ul class="set-list workout-set-list">
+        <ul class="workout-set-cards">
             {% for group in grouped_sets %}
-                <li class="{% if forloop.last %}latest-set{% endif %}">
+                <li class="workout-set-card {% if group.target_met %}set-ok{% else %}set-warn{% endif %} {% if forloop.last %}latest-set{% endif %}">
                     <div class="set-main">
-                        <small>Serie {{ forloop.counter }}</small>
-                        <span>
+                        <div class="set-card-head">
+                            <small>Serie {{ forloop.counter }}</small>
+                            <time datetime="{{ group.latest_time|date:'c' }}">{{ group.latest_time|date:"H:i" }}</time>
+                        </div>
+                        <div class="set-segments">
                             {% for segment in group.segments %}
-                                <span class="segment-line">
+                                <div class="segment-line">
                                     {{ segment.formatted_result }}
                                     <a href="{% url 'workout_set_update' segment.pk %}">Editar</a>
                                     <form method="post" action="{% url 'workout_set_delete' segment.pk %}">
                                         {% csrf_token %}
                                         <button type="submit">Eliminar</button>
                                     </form>
-                                </span>
+                                </div>
                             {% endfor %}
-                        </span>
+                        </div>
                         {% if group.segments|length > 1 %}
                             <small>Total {{ group.total_reps }} reps</small>
                         {% endif %}
                     </div>
-                    <strong class="rep-badge {% if group.target_met %}ok{% else %}warn{% endif %}">
-                        {{ group.feedback }}
-                    </strong>
-                    <time datetime="{{ group.latest_time|date:'c' }}">{{ group.latest_time|date:"H:i" }}</time>
+                    <div class="set-badges">
+                        {% if group.is_pr %}
+                            <strong class="rep-badge pr">PR</strong>
+                        {% endif %}
+                        <strong class="rep-badge {% if group.target_met %}ok{% else %}warn{% endif %}">
+                            {{ group.feedback }}
+                        </strong>
+                    </div>
                 </li>
             {% endfor %}
         </ul>
+        {% if suggestion %}
+            <p class="suggestion-text">{{ suggestion }}</p>
+        {% endif %}
     {% else %}
         <p class="muted">Aun no registras series en esta maquina hoy.</p>
+    {% endif %}
+</section>
+
+<section class="next-exercise-panel">
+    {% if next_machine %}
+        <a class="primary-button full" href="{% url 'log_set' session.pk next_machine.pk %}">Siguiente ejercicio</a>
+        <p>{{ next_machine.name }}</p>
+    {% else %}
+        <form method="post" action="{% url 'finish_workout' session.pk %}">
+            {% csrf_token %}
+            <button class="primary-button full" type="submit">Finalizar entrenamiento</button>
+        </form>
     {% endif %}
 </section>
 

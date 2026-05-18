@@ -88,7 +88,7 @@ img {
 .page {
     width: min(100%, 920px);
     margin: 0 auto;
-    padding: 18px 16px 104px;
+    padding: 14px 14px 124px;
 }
 
 .page-header {
@@ -346,8 +346,8 @@ img {
 
 .form-stack {
     display: grid;
-    gap: 16px;
-    padding: 18px;
+    gap: 12px;
+    padding: 14px;
 }
 
 .form-stack label {
@@ -400,14 +400,14 @@ img {
 
 .detail-hero {
     display: grid;
-    grid-template-columns: 112px 1fr;
+    grid-template-columns: 92px 1fr;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
 .detail-photo {
-    width: 112px;
+    width: 92px;
     aspect-ratio: 1;
     border-radius: 8px;
 }
@@ -458,6 +458,38 @@ img {
 
 .summary-stats {
     margin-bottom: 16px;
+}
+
+.exercise-summary-card {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.exercise-summary-card div {
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.exercise-summary-card span {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 900;
+}
+
+.exercise-summary-card p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.compact-stats {
+    display: none;
 }
 
 .metric-grid {
@@ -548,12 +580,17 @@ img {
     margin-bottom: 10px;
 }
 
-.set-list {
+.set-list,
+.workout-set-cards {
     display: grid;
     gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+.workout-set-cards {
+    gap: 10px;
 }
 
 .set-list li {
@@ -565,22 +602,52 @@ img {
     border-bottom: 1px solid var(--line);
 }
 
-.workout-set-list li {
+.workout-set-card {
     display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
 }
 
-.workout-set-list li.latest-set {
-    margin-inline: -10px;
-    padding-inline: 10px;
-    background: #eefaf6;
-    border-radius: 8px;
+.workout-set-card.set-ok {
+    border-left-color: var(--accent);
+    background: #f2fbf8;
+}
+
+.workout-set-card.set-warn {
+    border-left-color: #d99500;
+    background: #fff8e8;
+}
+
+.workout-set-card.latest-set {
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12);
+}
+
+.set-card-head,
+.set-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.set-card-head time {
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 800;
 }
 
 .set-main {
     display: grid;
     gap: 2px;
+}
+
+.set-segments {
+    display: grid;
+    gap: 4px;
 }
 
 .set-main small {
@@ -608,6 +675,11 @@ img {
 .rep-badge.warn {
     background: #fff1d6;
     color: #9a5b00;
+}
+
+.rep-badge.pr {
+    background: #172033;
+    color: #fff;
 }
 
 .set-list li:last-child {
@@ -702,6 +774,12 @@ img {
     background: #dff4ef;
     border: 1px solid #a7d8cd;
     border-radius: 8px;
+    animation: message-fade 7s ease-in-out forwards;
+}
+
+@keyframes message-fade {
+    0%, 75% { opacity: 1; }
+    100% { opacity: 0.2; }
 }
 
 .finish-workout-bar {
@@ -725,7 +803,7 @@ img {
     flex-wrap: wrap;
     align-items: center;
     gap: 7px;
-    margin: 2px 0;
+    margin: 3px 0;
 }
 
 .segment-line a,
@@ -740,6 +818,32 @@ img {
 
 .segment-line form {
     margin: 0;
+}
+
+.suggestion-text {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-weight: 800;
+}
+
+.next-exercise-panel {
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.next-exercise-panel form {
+    margin: 0;
+}
+
+.next-exercise-panel p {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 800;
 }
 
 .machine-summary {
